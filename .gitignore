@@ -1,0 +1,53 @@
+# Simulation build output (Icarus Verilog)
+sim/build/
+*.vvp
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+
+# Vivado / XSim
+*.jou
+*.log
+*.pb
+*.str
+*.wdb
+*.wcfg.bak
+.Xil/
+xsim.dir/
+webtalk*
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.gen/
+*.srcs/
+*.xpr
+*.dcp
+*.bit
+
+# ModelSim / Questa
+work/
+transcript
+vsim.wlf
+modelsim.ini
+
+# MATLAB
+*.asv
+*.mat
+*.fig
+slprj/
+
+# Python
+__pycache__/
+
+# OS / editor
+desktop.ini
+.DS_Store
+Thumbs.db
+.vscode/
+build/
+
+# Vivado run artifacts
+dfx_runtime.txt
