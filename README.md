@@ -4,8 +4,6 @@ Verilog OFDM receiver (64-point streaming FFT, LS channel estimation, ZF equaliz
 
 > Course: Digital Communication Integrated Circuits (COM519000), National Tsing Hua University, Fall 2025 | Individual
 
-📄 **Project report:** [docs/report.pdf](docs/report.pdf)
-
 ![BER of a floating-point reference receiver and the Verilog RTL on the same test vectors](figures/ber_float_vs_rtl.png)
 
 *The same 100-symbol frames (2-tap Rayleigh channel, SNR 0–15 dB) through a double-precision
@@ -271,5 +269,5 @@ ofdm-receiver-verilog/
 ├── vectors/     Q4.17 input samples and golden bits (QPSK/16-QAM, 0..15 dB, 100 symbols)
 ├── results/     BER tables (course MATLAB/Verilog runs, float reference, RTL re-run)
 ├── figures/     report figures and plots used in this README
-└── docs/        project report (PDF)
+
 ```
