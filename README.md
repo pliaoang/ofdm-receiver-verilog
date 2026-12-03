@@ -2,7 +2,7 @@
 
 Verilog OFDM receiver (64-point streaming FFT, LS channel estimation, ZF equalization, QPSK/16-QAM) with MATLAB floating- and fixed-point models.
 
-> Course: Digital Communication Integrated Circuits (COM519000), National Tsing Hua University, Fall 2025 | Individual
+> **Course:** Digital Communication Integrated Circuits (COM519000), National Tsing Hua University, Fall 2025  |  Individual
 
 ![BER of a floating-point reference receiver and the Verilog RTL on the same test vectors](figures/ber_float_vs_rtl.png)
 
