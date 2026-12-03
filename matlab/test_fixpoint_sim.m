@@ -1,8 +1,4 @@
-%% test_fixpoint_sim.m
-% Fixed-point word-length sweep: BER of the fixed-point receiver vs. the
-% floating-point receiver over a 2-tap Rayleigh channel.
-% Saves ../results/qpsk_matlab.txt and ../results/qam_matlab.txt
-% (columns: Ideal AWGN, Float 2-tap, Fixed 2-tap).
+%% baseline_compare.m
 clear; clc; 
 % close all;
 rng(42);
@@ -92,15 +88,14 @@ end
 % FWL=11 is the 4th element in [8,9,10,11]
 idx_qpsk_11 = 4; 
 qpsk_export_data = [BER_Data.QPSK.ideal(:), BER_Data.QPSK.float(:), BER_Data.QPSK.fix(:, idx_qpsk_11)];
-results_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'results');
-save(fullfile(results_dir, 'qpsk_matlab.txt'), 'qpsk_export_data', '-ascii', '-double');
+save('qpsk_matlab.txt', 'qpsk_export_data', '-ascii', '-double');
 fprintf('\nSaved qpsk_matlab.txt (Rows: SNR, Cols: Ideal, Float, Q4.11)\n');
 
 % 2. QAM16 Export (Ideal, Float, Fix Q4.17)
 % FWL=17 is the 4th element in [14,15,16,17]
 idx_qam_17 = 4;
 qam_export_data = [BER_Data.QAM16.ideal(:), BER_Data.QAM16.float(:), BER_Data.QAM16.fix(:, idx_qam_17)];
-save(fullfile(results_dir, 'qam_matlab.txt'), 'qam_export_data', '-ascii', '-double');
+save('qam_matlab.txt', 'qam_export_data', '-ascii', '-double');
 fprintf('Saved qam_matlab.txt  (Rows: SNR, Cols: Ideal, Float, Q4.17)\n');
 
 %% --- Plotting (Original) ---

@@ -1,33 +1,25 @@
 %% test_verilog_sim.m
-% Plot MATLAB (ideal / float / fixed-point) BER against the Verilog RTL BER
-% reported in the original course report (results/*_verilog.txt).
 clear; clc; 
 % close all;
 
-% SNR points
+% Parameters
 SNR_list = [0, 3, 6, 9, 12, 15]; 
 
 % --- 1. Load Data ---
-results_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'results');
-f_qpsk_m = fullfile(results_dir, 'qpsk_matlab.txt');
-f_qam_m  = fullfile(results_dir, 'qam_matlab.txt');
-f_qpsk_v = fullfile(results_dir, 'qpsk_verilog.txt');
-f_qam_v  = fullfile(results_dir, 'qam_verilog.txt');
-
-% MATLAB baseline from test_fixpoint_sim.m (Col1: Ideal, Col2: Float, Col3: Fixed)
-if exist(f_qpsk_m, 'file') && exist(f_qam_m, 'file')
-    qpsk_matlab_data = load(f_qpsk_m);
-    qam_matlab_data  = load(f_qam_m);
+% Load the MATLAB baseline (Col1: Ideal, Col2: Float, Col3: Fixed)
+if exist('qpsk_matlab.txt', 'file') && exist('qam_matlab.txt', 'file')
+    qpsk_matlab_data = load('qpsk_matlab.txt');
+    qam_matlab_data  = load('qam_matlab.txt');
 else
-    error('Run test_fixpoint_sim.m first to create qpsk_matlab.txt and qam_matlab.txt');
+    error('Run baseline_compare.m first to generate qpsk_matlab.txt and qam_matlab.txt');
 end
 
-% BER reported by the Verilog testbench (one value per SNR point)
-if exist(f_qpsk_v, 'file') && exist(f_qam_v, 'file')
-    qpsk_verilog_ber = load(f_qpsk_v);
-    qam_verilog_ber  = load(f_qam_v);
+% Load the BER results from the Verilog simulation
+if exist('qpsk_verilog.txt', 'file') && exist('qam_verilog.txt', 'file')
+    qpsk_verilog_ber = load('qpsk_verilog.txt');
+    qam_verilog_ber  = load('qam_verilog.txt');
 else
-    error('qpsk_verilog.txt or qam_verilog.txt not found in %s', results_dir);
+    error('qpsk_verilog.txt or qam_verilog.txt not found, please check the path.');
 end
 
 len_qpsk = min(length(SNR_list), length(qpsk_verilog_ber));

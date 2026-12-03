@@ -1,10 +1,8 @@
 %% gen_rom_content.m
-% Print the case items of rtl/rom_ltf_ref.v from the LTF reference hex file
-% written by gen_vec_verilog_quick.m.
-filename = fullfile(fileparts(mfilename('fullpath')), '..', 'vectors', 'ltf_ref_re.hex');
+filename = './tx_matlab_quick/ltf_ref_re.hex';
 
 if ~isfile(filename)
-    error('LTF hex file not found: %s (run gen_vec_verilog_quick.m first)', filename);
+    error('HEX file not found, please check the path');
 end
 
 fileID = fopen(filename, 'r');
@@ -12,7 +10,7 @@ hex_vals = textscan(fileID, '%s');
 fclose(fileID);
 vals = hex_vals{1};
 
-fprintf('=== Paste the following lines into the case statement of rom_ltf_ref.v ===\n\n');
+fprintf('=== Paste the following into the case statement of rom_ltf_ref.v ===\n\n');
 
 for i = 1:length(vals)
     % Output format: 6'd0: data = 21'h123456;

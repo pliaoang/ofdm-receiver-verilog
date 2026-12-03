@@ -1,15 +1,11 @@
 function [d0, bits_out, K] = fixpoint_receiver(y, N, N_cp, scheme, sc, Xp_tx, ...
                                                WL, FL, use_sync, d0_override)
-    % fixpoint_receiver  Bit-true-style fixed-point model of the OFDM receiver.
-    %   Signed fixed point with WL total bits and FL fractional bits:
-    %   ADC quantization -> timing (or d0_override) -> CP removal ->
-    %   64-pt radix-2 FFT -> LS channel estimate from the LTF ->
-    %   ZF equalization -> hard-decision demapping.
+    % fixpoint_receiver
     
     if nargin < 9, use_sync = true; end
     if nargin < 10, d0_override = []; end
 
-    % --- 0. Fixed-point format ---
+    % --- 0. Parameters ---
     scale = 2^FL;
     MAX_VAL = 2^(WL-1) - 1;
     MIN_VAL = -2^(WL-1);

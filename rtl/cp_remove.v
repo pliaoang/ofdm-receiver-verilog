@@ -21,7 +21,7 @@ module cp_remove #(
 
     // ---- Local parameters ----
     localparam integer SYMBOL_LEN = N + N_CP;  // 64 + 16 = 80
-    // For N=64, N_CP=16, SYMBOL_LEN=80 -> needs 7 bits (0~79)
+    // For N=64, N_CP=16, SYMBOL_LEN=80 → needs 7 bits (0~79)
     localparam integer CNT_W = 7;
 
     // Counter for position inside one OFDM symbol (0 .. SYMBOL_LEN-1)

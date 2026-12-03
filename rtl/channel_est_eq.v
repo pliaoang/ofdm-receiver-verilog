@@ -156,10 +156,8 @@ module channel_est_eq #(
 
 
     // 3. Final Output with Saturation
-    // div_gen output layout: {pad[3:0], quotient[59:0], pad[3:0], remainder[43:0]}
-    // (each field is padded to a byte boundary), so the quotient is [107:48].
-    wire [59:0] quo_re = dout_re_tdata[107:48];
-    wire [59:0] quo_im = dout_im_tdata[107:48];
+    wire [59:0] quo_re = dout_re_tdata[103:44];
+    wire [59:0] quo_im = dout_im_tdata[103:44];
 
     // Saturation Logic
     // Max positive value for signed WL-bit integer: 011...1

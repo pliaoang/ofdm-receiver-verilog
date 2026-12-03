@@ -1,14 +1,11 @@
-%% gen_vec_verilog_quick.m
-% Generate quantized Q4.17 receiver input vectors and golden bits for the
-% Verilog testbench: QPSK / 16-QAM, SNR = 0:3:15 dB, 100 data symbols,
-% one fixed 2-tap Rayleigh channel. Output files go to ../vectors/.
+%% gen_vec_verilog_full_sweep.m
 clear; clc; close all;
 
 % Fix the random seed for reproducibility
 rng(42); 
 
 %% ====== 1. Global Configuration ======
-out_dir = [fullfile(fileparts(mfilename('fullpath')), '..', 'vectors') filesep];
+out_dir = './tx_matlab_quick/';
 if ~exist(out_dir, 'dir')
     mkdir(out_dir);
 end
@@ -16,8 +13,8 @@ end
 Q.WL = 21;
 Q.FL = 17;
 schemes = {'QPSK', 'QAM16'};
-SNR_vec = 0:3:15;   % 0 to 15 dB in 3 dB steps
-Ns_data = 100;    % number of OFDM data symbols
+SNR_vec = 0:3:15;   % 0 to 15 dB
+Ns_data = 100;    % number of data symbols
 D_delay = 50;     % Delay pad zero
 
 fprintf("Output folder = %s\n", out_dir);
@@ -57,14 +54,14 @@ fprintf("\n=== ALL HEX FILES GENERATED SUCCESSFULLY ===\n");
 
 %%  CORE FUNCTIONS
 function generate_tx_hex_core(scheme, Ns_data, D, SNRdB, h_channel, Q, out_dir)
-    % 1. Generate the floating-point received signal (2-tap channel)
+    % 1. Generate the floating-point signal
     frame = generate_transmit_signal(SNRdB, scheme, D, Ns_data, 2, h_channel);
     
     % 2. Quantize the input signal
-    % Scale factor
+    % Compute the scale factor
     scale = (2^Q.FL);
     
-    % Quantization (round to nearest)
+    % Quantize
     y_re = round(real(frame.y) * scale);
     y_im = round(imag(frame.y) * scale);
     
@@ -78,7 +75,7 @@ function generate_tx_hex_core(scheme, Ns_data, D, SNRdB, h_channel, Q, out_dir)
     word_re = y_re; word_re(word_re < 0) = word_re(word_re < 0) + 2^Q.WL;
     word_im = y_im; word_im(word_im < 0) = word_im(word_im < 0) + 2^Q.WL;
     
-    % Write hex files
+    % Write the hex files
     hex_digits = ceil(Q.WL/4);
     hex_fmt = ['%0', num2str(hex_digits), 'X\n']; 
     
@@ -108,7 +105,7 @@ function generate_tx_hex_core(scheme, Ns_data, D, SNRdB, h_channel, Q, out_dir)
 end
 
 function generate_ltf_hex(Q, out_dir)
-    % Frequency-domain LTF reference (+/-1) used for channel estimation
+    % LTF for Channel Estimatio
     dummy_frame = generate_transmit_signal(100, 'QPSK', 10, 1); 
     X_ltf = dummy_frame.X_ltf; 
     

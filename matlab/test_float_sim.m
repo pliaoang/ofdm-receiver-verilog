@@ -1,6 +1,4 @@
 %% test_float_sim.m
-% Floating-point BER of the OFDM receiver: ideal timing (AWGN), STF-based
-% timing sync (AWGN) and STF sync over a 2-tap Rayleigh channel.
 clear; clc; close all;
 rng(42);
 

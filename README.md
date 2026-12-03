@@ -4,12 +4,6 @@ Verilog OFDM receiver (64-point streaming FFT, LS channel estimation, ZF equaliz
 
 > **Course:** Digital Communication Integrated Circuits (COM519000), National Tsing Hua University, Fall 2025  |  Individual
 
-![BER of a floating-point reference receiver and the Verilog RTL on the same test vectors](figures/ber_float_vs_rtl.png)
-
-*The same 100-symbol frames (2-tap Rayleigh channel, SNR 0–15 dB) through a double-precision
-LS/ZF reference receiver and through the 21-bit Verilog RTL: identical bit-error counts for QPSK at
-every SNR and within ±1 bit error (out of 25,600) for 16-QAM.*
-
 ## Overview
 
 **Motivation.** A baseband OFDM receiver designed for an AWGN channel breaks down as soon as the
@@ -118,54 +112,34 @@ curve, i.e. the early-sampling offset is fully absorbed by the LS channel estima
 costs about 1.5 dB for QPSK at BER 10⁻² (ZF noise enhancement on faded subcarriers) and little for
 16-QAM in this SNR range.
 
-### Floating point vs. RTL on identical vectors
+### MATLAB models vs. Verilog RTL
+
+![MATLAB vs. Verilog BER](figures/ber_matlab_vs_rtl_course_report.png)
 
 `matlab/gen_vec_verilog_quick.m` quantizes 100-symbol frames (one fixed 2-tap channel, SNR 0–15 dB)
-to Q4.17 hex files in `vectors/`, together with the transmitted bits. The testbench
-`tb/tb_ofdm_rx_ctrl_frame.v` streams them into the RTL and counts bit errors against the golden
-bits; `sim/plot_ber.py` runs a double-precision LS/ZF receiver (the ideal-timing path of
-`matlab/float_receiver.m`, re-written in numpy) on the very same files. Both start at the known LTF
-position.
+to Q4.17 hex files (`vectors/`) together with the transmitted bits. The frame-level testbench
+`tb/tb_ofdm_rx_ctrl_frame.v` skips the delay and STF, streams the samples into the RTL starting at
+the LTF, and counts bit errors against the golden bits. `matlab/test_verilog_sim.m` plots the RTL
+results (`results/qpsk_verilog.txt`, `results/qam_verilog.txt`) against the MATLAB ideal, floating-point
+and fixed-point curves (`results/qpsk_matlab.txt`, `results/qam_matlab.txt`).
 
-| SNR (dB) | QPSK float | QPSK RTL | 16-QAM float | 16-QAM RTL |
-|---:|---:|---:|---:|---:|
-| 0  | 4322 (3.38e-1) | 4322 (3.38e-1) | 10426 (4.07e-1) | 10426 (4.07e-1) |
-| 3  | 3357 (2.62e-1) | 3357 (2.62e-1) | 8467 (3.31e-1)  | 8468 (3.31e-1)  |
-| 6  | 1801 (1.41e-1) | 1801 (1.41e-1) | 6883 (2.69e-1)  | 6884 (2.69e-1)  |
-| 9  | 934 (7.30e-2)  | 934 (7.30e-2)  | 4499 (1.76e-1)  | 4498 (1.76e-1)  |
-| 12 | 119 (9.30e-3)  | 119 (9.30e-3)  | 3074 (1.20e-1)  | 3074 (1.20e-1)  |
-| 15 | 42 (3.28e-3)   | 42 (3.28e-3)   | 1333 (5.21e-2)  | 1333 (5.21e-2)  |
+| SNR (dB) | 0 | 3 | 6 | 9 | 12 | 15 |
+|---|---:|---:|---:|---:|---:|---:|
+| QPSK, RTL | 3.43e-1 | 2.12e-1 | 1.36e-1 | 6.70e-2 | 1.93e-2 | 3.28e-3 |
+| 16-QAM, RTL | 2.20e-1 | 2.11e-1 | 2.00e-1 | 1.91e-1 | 1.85e-1 | 1.84e-1 |
 
-*Bit errors (BER) out of 12,800 QPSK bits and 25,600 16-QAM bits per SNR point; raw numbers in
-`results/ber_float_reference.txt` and `results/ber_rtl_iverilog.txt`. The QPSK 0/15 dB and 16-QAM
-0/15 dB points were also run in Vivado XSim with the real Xilinx divider IP and give identical counts.*
+QPSK in RTL follows the MATLAB curves down to 3.3 × 10⁻³ at 15 dB. 16-QAM in RTL stays at a BER of
+about 0.18–0.22 over the whole SNR range, i.e. an error floor, while the fixed-point MATLAB model
+reaches 3.7 × 10⁻² at 15 dB.
 
-At Q4.17 the hardware datapath (unscaled FFT, full-precision ZF numerator, 60/44-bit divider,
-saturation to 21 bits) is practically lossless with respect to floating point; the remaining BER is
-set by the channel, the single-LTF estimate and ZF. Note that `generate_transmit_signal.m` measures
-signal power over the whole frame, including the STF, whose samples are about 18 dB stronger than the
-OFDM samples; in these short 100-symbol frames the data SNR is therefore about 1.7 dB below the
-nominal value, which shifts these curves to the right of the 2,000-symbol MATLAB runs.
-
-**Post-submission fix.** The course report (Fig. 13, `figures/ber_matlab_vs_rtl_course_report.png`)
-showed a 16-QAM error floor in the RTL. Re-running the testbench against the real Xilinx IP traced it
-to the bit slice that reads the quotient from the divider output: the IP pads the quotient and
-remainder fields separately to byte boundaries, so the quotient is in `m_axis_dout_tdata[107:48]`,
-while the submitted RTL read `[103:44]` (16 × the quotient). Sign-only QPSK decisions were unaffected;
-16-QAM magnitude decisions saturated to the outer ring. The one-line fix is a separate commit; the
-numbers above are after the fix (16-QAM at 15 dB: 6,543 → 1,333 bit errors).
-
-### Unit test
-
-`tb/tb_channel_est_eq.v` feeds a known LTF and data symbol into `channel_est_eq` (real channel
-H = 0.5·X<sub>p</sub>, complex channel H = (0.5 + 0.5j)·X<sub>p</sub>) and checks all 128 equalized
-outputs against Y/H: **PASS, every output within ±5 LSB**.
+`tb/tb_channel_est_eq.v` is a unit test for `channel_est_eq`: it feeds a known LTF and data symbol
+(real channel H = 0.5, complex channel H = 0.5 + 0.5j) and compares the equalized outputs with the
+expected values within ±5 LSB.
 
 ### FPGA implementation (Vivado)
 
-Post-implementation results from the course report for the complete receiver on
-**xc7a200tfbg484-1** with a 50 MHz clock constraint (design as submitted; not re-run after the
-divider-slice fix, which only changes which output bits are used):
+Post-implementation results for the complete receiver on **xc7a200tfbg484-1** with a 50 MHz clock
+constraint:
 
 | Metric | Value |
 |---|---|
@@ -201,46 +175,25 @@ carrying 64 subcarriers:
 
 ## Usage
 
-### RTL simulation with Icarus Verilog (no Vivado needed)
+### RTL simulation (Vivado)
 
-`sim/div_gen_0_model.v` is a behavioral stand-in for the Xilinx divider IP with the same output
-bit layout.
-
-```bash
-bash sim/run_iverilog.sh          # unit test + QPSK/16-QAM sweep over 0..15 dB
-python sim/plot_ber.py            # float reference + figures/ber_float_vs_rtl.png
-```
-
-A single point by hand:
-
-```bash
-cd sim
-iverilog -g2005 -o build/tb.vvp -s tb_ofdm_rx_ctrl_frame \
-  -P tb_ofdm_rx_ctrl_frame.MOD_SCHEME=1 -P tb_ofdm_rx_ctrl_frame.SNR_DB=15 \
-  ../rtl/*.v div_gen_0_model.v ../tb/tb_ofdm_rx_ctrl_frame.v
-vvp -n build/tb.vvp +VEC_DIR=../vectors
-```
-
-### RTL simulation in Vivado XSim (real divider IP)
-
-```bash
-# MOD_SCHEME (0 = QPSK, 1 = 16-QAM) followed by one or more SNR points
-vivado -mode batch -source scripts/run_xsim.tcl -tclargs 1 0 15
-```
-
-The script creates a throw-away project under `build/`, generates `div_gen_0` with
-`scripts/create_div_gen_ip.tcl` (Radix-2, unsigned 60/44-bit, remainder output, 1-bit dividend
-TUSER), sets the testbench generics and the `+VEC_DIR` plusarg, and prints the result line. For
-synthesis, add `rtl/*.v` to a project and `source scripts/create_div_gen_ip.tcl`.
+1. Add `rtl/*.v` and `tb/*.v` to a Vivado project.
+2. Generate a Divider Generator IP named `div_gen_0`: Radix-2, unsigned, 60-bit dividend / 44-bit
+   divisor, remainder output, 1-bit dividend TUSER (carries the sign).
+3. Point `FILE_RE`, `FILE_IM` and `FILE_GOLD` at the top of `tb/tb_ofdm_rx_ctrl_frame.v` to the
+   vector files in `vectors/` (QPSK or 16-QAM, one SNR point), and set `MOD_SCHEME` (0 = QPSK,
+   1 = 16-QAM) in the testbench.
+4. Run behavioral simulation of `tb_ofdm_rx_ctrl_frame`; it prints the number of checked bits, bit
+   errors and the BER.
 
 ### MATLAB models (run from `matlab/`)
 
 | Script | What it does |
 |---|---|
 | `test_float_sim.m` | Floating-point BER: ideal timing, STF sync (AWGN), STF sync (2-tap) |
-| `test_fixpoint_sim.m` | Word-length sweep; writes `results/qpsk_matlab.txt`, `results/qam_matlab.txt` |
-| `gen_vec_verilog_quick.m` | Writes the Q4.17 input vectors and golden bits to `vectors/` |
-| `test_verilog_sim.m` | Plots the course-report MATLAB vs. Verilog comparison |
+| `test_fixpoint_sim.m` | Word-length sweep; writes `qpsk_matlab.txt`, `qam_matlab.txt` (copies in `results/`) |
+| `gen_vec_verilog_quick.m` | Writes the Q4.17 input vectors and golden bits to `./tx_matlab_quick/` (copies in `vectors/`) |
+| `test_verilog_sim.m` | Plots the MATLAB vs. Verilog comparison |
 | `generate_twiddle.m`, `gen_rom_content.m` | Print the Verilog for `twiddle_rom64.v` and `rom_ltf_ref.v` |
 
 ## Project Structure
@@ -250,10 +203,7 @@ ofdm-receiver-verilog/
 ├── matlab/      transmitter + channel model, float/fixed-point receivers, vector generation, BER scripts
 ├── rtl/         Verilog receiver (CP removal, streaming FFT, LS/ZF equalizer, demappers)
 ├── tb/          frame-level BER testbench and channel-estimator unit test
-├── sim/         Icarus Verilog flow: divider behavioral model, sweep script, float reference + plot
-├── scripts/     Vivado Tcl: divider IP generation, XSim batch run
 ├── vectors/     Q4.17 input samples and golden bits (QPSK/16-QAM, 0..15 dB, 100 symbols)
-├── results/     BER tables (course MATLAB/Verilog runs, float reference, RTL re-run)
-├── figures/     report figures and plots used in this README
-
+├── results/     BER tables from the MATLAB and Verilog runs
+└── figures/     figures used in this README
 ```
