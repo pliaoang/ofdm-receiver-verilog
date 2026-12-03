@@ -23,13 +23,6 @@ channel**:
 - a floating-point model, a fixed-point model with a word-length study, a Verilog RTL
   implementation, and FPGA implementation on an Artix-7.
 
-**My contribution (individual project).** I wrote the MATLAB transmitter/channel model, the
-floating-point and fixed-point receivers, the test-vector generator, and the RTL. The CP-removal,
-FFT and demapper blocks are carried over from my HW4 receiver; the channel estimator/equalizer
-(`rtl/channel_est_eq.v`), the receiver top level and the frame-level testbench are new in this
-project. When preparing this repository I added an Icarus Verilog flow (with a behavioral model of
-the Xilinx divider), a floating-point reference check on the test vectors, and Vivado Tcl scripts.
-
 | Parameter | Value |
 |---|---|
 | FFT size / cyclic prefix | N = 64, CP = 16 (80 samples per OFDM symbol) |
