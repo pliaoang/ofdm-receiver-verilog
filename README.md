@@ -149,7 +149,9 @@ the sign and were unaffected; 16-QAM magnitude decisions saturated to the outer 
 submission the slice was corrected (separate commit) and both versions were re-simulated in Vivado
 XSim with the Divider Generator IP on the same vectors:
 
-![BER of the RTL before and after the fix](figures/ber_rtl_before_after_fix.png)
+![MATLAB models vs. Verilog RTL after the fix](figures/ber_matlab_vs_rtl_after_fix.png)
+
+*Same plot as above (`matlab/test_verilog_sim.m`) with the RTL BER after the fix. The MATLAB curves come from 2,000-symbol MATLAB runs; the RTL points come from the 100-symbol test vectors in `vectors/`.*
 
 | SNR (dB) | 0 | 3 | 6 | 9 | 12 | 15 |
 |---|---:|---:|---:|---:|---:|---:|
