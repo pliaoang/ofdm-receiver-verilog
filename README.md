@@ -149,6 +149,8 @@ the sign and were unaffected; 16-QAM magnitude decisions saturated to the outer 
 submission the slice was corrected (separate commit) and both versions were re-simulated in Vivado
 XSim with the Divider Generator IP on the same vectors:
 
+![BER of the RTL before and after the fix](figures/ber_rtl_before_after_fix.png)
+
 | SNR (dB) | 0 | 3 | 6 | 9 | 12 | 15 |
 |---|---:|---:|---:|---:|---:|---:|
 | QPSK, submitted | 4322 | 3357 | 1801 | 934 | 119 | 42 |
