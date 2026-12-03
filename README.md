@@ -44,18 +44,11 @@ the Xilinx divider), a floating-point reference check on the test vectors, and V
 
 ### Receiver pipeline
 
-```mermaid
-flowchart LR
-    ADC["ADC samples<br/>Q4.17 I/Q"] --> SYNC["Timing sync<br/>STF autocorrelation<br/>(MATLAB model;<br/>bypassed in RTL)"]
-    SYNC --> CP["CP removal<br/>cp_remove"]
-    CP --> FFT["64-pt streaming<br/>radix-2 DIF FFT<br/>+ bit reversal"]
-    FFT -->|"LTF symbol"| LS["LS estimate<br/>H = Y · Xp<br/>(sign flip, Xp = ±1)"]
-    LS --> HMEM[("H[k] store<br/>64 × complex")]
-    FFT -->|"data symbols"| ZF["ZF equalizer<br/>X = Y·conj(H) / |H|²"]
-    HMEM --> ZF
-    ZF --> DEMAP["Hard demapper<br/>QPSK / 16-QAM"]
-    DEMAP --> BITS["bits"]
-```
+![Receiver block diagram](figures/receiver_block_diagram.png)
+
+![Channel estimation and ZF equalizer datapath](figures/channel_est_eq.png)
+
+*Channel estimation and zero-forcing equalizer datapath: LS estimate from the LTF, H[k] storage, numerator Y·H\*, denominator |H|², divider and saturation.*
 
 1. **Timing synchronization (floating-point model).** The STF is a 16-sample pattern repeated four
    times. The receiver computes the delayed-autocorrelation metric
