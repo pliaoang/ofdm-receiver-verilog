@@ -129,6 +129,8 @@ the LTF, and counts bit errors against the golden bits. `matlab/test_verilog_sim
 results (`results/qpsk_verilog.txt`, `results/qam_verilog.txt`) against the MATLAB ideal, floating-point
 and fixed-point curves (`results/qpsk_matlab.txt`, `results/qam_matlab.txt`).
 
+BER of the RTL as submitted (course report):
+
 | SNR (dB) | 0 | 3 | 6 | 9 | 12 | 15 |
 |---|---:|---:|---:|---:|---:|---:|
 | QPSK, RTL | 3.43e-1 | 2.12e-1 | 1.36e-1 | 6.70e-2 | 1.93e-2 | 3.28e-3 |
@@ -138,6 +140,26 @@ QPSK in RTL follows the MATLAB curves down to 3.3 × 10⁻³ at 15 dB. 16-QAM in
 about 0.18–0.22 over the whole SNR range, i.e. an error floor, while the fixed-point MATLAB model
 reaches 3.7 × 10⁻² at 15 dB.
 
+### Post-submission fix
+
+The 16-QAM error floor came from one line in `rtl/channel_est_eq.v`. The Divider Generator pads the
+quotient and remainder fields of `m_axis_dout_tdata` to byte boundaries, so the 60-bit quotient sits
+at `[107:48]`, but the submitted RTL read `[103:44]` — 16 times the quotient. QPSK decisions only use
+the sign and were unaffected; 16-QAM magnitude decisions saturated to the outer ring. After the
+submission the slice was corrected (separate commit) and both versions were re-simulated in Vivado
+XSim with the Divider Generator IP on the same vectors:
+
+| SNR (dB) | 0 | 3 | 6 | 9 | 12 | 15 |
+|---|---:|---:|---:|---:|---:|---:|
+| QPSK, submitted | 4322 | 3357 | 1801 | 934 | 119 | 42 |
+| QPSK, fixed | 4322 | 3357 | 1801 | 934 | 119 | 42 |
+| 16-QAM, submitted | 10873 | 9498 | 8752 | 7497 | 6873 | 6543 |
+| 16-QAM, fixed | 10426 | 8468 | 6884 | 4498 | 3074 | **1333** |
+
+*Bit errors out of 12,800 (QPSK) and 25,600 (16-QAM) bits per SNR point; raw numbers in
+`results/ber_rtl_xsim.txt`. With the fix, 16-QAM BER falls with SNR to 5.2 × 10⁻² at 15 dB instead of
+flattening out, and QPSK is unchanged.*
+
 `tb/tb_channel_est_eq.v` is a unit test for `channel_est_eq`: it feeds a known LTF and data symbol
 (real channel H = 0.5, complex channel H = 0.5 + 0.5j) and compares the equalized outputs with the
 expected values within ±5 LSB.
@@ -145,18 +167,18 @@ expected values within ±5 LSB.
 ### FPGA implementation (Vivado)
 
 Post-implementation results for the complete receiver on **xc7a200tfbg484-1** with a 50 MHz clock
-constraint:
+constraint, as submitted and re-implemented after the fix:
 
-| Metric | Value |
-|---|---|
-| Clock constraint | 20.00 ns (50 MHz) |
-| Worst negative slack (setup) | +0.358 ns → F<sub>max</sub> ≈ 1 / (20 − 0.358) ns ≈ **50.9 MHz** |
-| Worst hold slack | +0.027 ns, all constraints met |
-| Slice LUTs | 46,578 / 134,600 (34.6 %) |
-| Flip-flops | 57,038 / 269,200 (21.2 %) |
-| DSP48E1 | 30 / 740 (4.1 %) |
-| LUTRAM | 6 / 46,200 |
-| I/O | 117 / 285 (41.1 %) |
+| Metric | As submitted | After the fix |
+|---|---|---|
+| Clock constraint | 20.00 ns (50 MHz) | 20.00 ns (50 MHz) |
+| Worst negative slack (setup) | +0.358 ns → F<sub>max</sub> ≈ **50.9 MHz** | +0.316 ns → F<sub>max</sub> ≈ 50.8 MHz |
+| Worst hold slack | +0.027 ns, all constraints met | +0.016 ns, all constraints met |
+| Slice LUTs | 46,578 / 134,600 (34.6 %) | 46,495 (34.5 %) |
+| Flip-flops | 57,038 / 269,200 (21.2 %) | 57,330 (21.3 %) |
+| DSP48E1 | 30 / 740 (4.1 %) | 30 |
+| LUTRAM | 6 / 46,200 | 6 |
+| I/O | 117 / 285 (41.1 %) | 117 |
 
 Compared with the HW4 receiver (no equalizer), the DSP count grows from 12 to 30 because of the ZF
 numerator/denominator multipliers and the dividers. Most of the flip-flops are the FFT and
@@ -210,6 +232,6 @@ ofdm-receiver-verilog/
 ├── rtl/         Verilog receiver (CP removal, streaming FFT, LS/ZF equalizer, demappers)
 ├── tb/          frame-level BER testbench and channel-estimator unit test
 ├── vectors/     Q4.17 input samples and golden bits (QPSK/16-QAM, 0..15 dB, 100 symbols)
-├── results/     BER tables from the MATLAB and Verilog runs
+├── results/     BER tables from the MATLAB and Verilog runs (incl. XSim re-run before/after the fix)
 └── figures/     figures used in this README
 ```
