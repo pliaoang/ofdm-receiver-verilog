@@ -29,6 +29,12 @@ channel**:
 
 ## Method
 
+### Design flow
+
+![Design flow from MATLAB to FPGA](figures/design_flow.png)
+
+The receiver was developed from a floating-point MATLAB model, through a fixed-point model that sets the word length, to Verilog RTL that is checked against the MATLAB BER using the same quantized test vectors, and finally implemented on an FPGA.
+
 ### Receiver pipeline
 
 ![Receiver block diagram](figures/receiver_block_diagram.png)
