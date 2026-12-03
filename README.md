@@ -1,4 +1,6 @@
-# OFDM Receiver in Verilog — 64-point streaming FFT with LS channel estimation and ZF equalization
+# DCIC Final Project: OFDM Receiver Design with Channel Estimation and Equalization
+
+Verilog OFDM receiver (64-point streaming FFT, LS channel estimation, ZF equalization, QPSK/16-QAM) with MATLAB floating- and fixed-point models.
 
 > Course: Digital Communication Integrated Circuits (COM519000), National Tsing Hua University, Fall 2025 | Individual
 
